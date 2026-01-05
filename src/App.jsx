@@ -1,23 +1,35 @@
 // src/App.jsx
-import ProfileCard from "./components/ProfileCard"
+import { useState, useEffect } from "react";
+import ProfileCard from "./components/ProfileCard";
 
 function App() {
+  const [githubData, setGithubData] = useState(null);
+  const username = "ThSquaredMiddleN"
+
+  useEffect(() => {
+    fetch(`https://api.github.com/users/${username}`)
+    .then(res => res.json())
+    .then(data => {
+      setGithubData(data);
+    })
+    .catch(err => console.error(err));
+  }, []);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       <h1>My Team Portfolio</h1>
 
+    {githubData ? (
       <ProfileCard
-        name="Thanathip Kanyaboon"
-        role="Student @ CEDT"
-        bio="ง่วงนอนมากๆ"
+        name={githubData.name || githubData.login}
+        role="GitHub User"
+        bio={githubData.bio || "No bio available"}
       />
-      <ProfileCard
-        name="Max Verstappen"
-        role="F1 Driver @ redbull"
-        bio="World Champ"
-      />
+    ) : (
+      <p>Loading data from GitHub...</p>
+    )}
     </div>
-  )
+  );
 }
 
 export default App
